@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="navbar">
+    <input type="checkbox" id="nav-toggle" class="nav-toggle">
+
+    <header class="topbar">
+        <label for="nav-toggle" class="menu-btn">&#9776; Menu</label>
+        <strong th:text="${currentUser.role() + ' — ID: ' + currentUser.referenceId()}">PORTAL</strong>
+    </header>
+
+    <label for="nav-toggle" class="nav-backdrop"></label>
+
+    <aside class="side-tray">
+        <div class="tray-header">
+            <strong th:text="${currentUser.role() + ' (' + currentUser.referenceId() + ')'}">PORTAL</strong>
+            <label for="nav-toggle" class="close-btn">&times;</label>
+        </div>
+
+        <nav class="tray-links">
+            <!-- Student Links -->
+            <th:block th:if="${currentUser.isStudent()}">
+                <a th:href="@{/student/dashboard}">Enrolled Sections</a>
+                <a th:href="@{/student/enlist}">Enlist</a>
+                <a th:href="@{/student/grades}">Grades</a>
+            </th:block>
+
+            <!-- Faculty Links -->
+            <th:block th:if="${currentUser.isFaculty()}">
+                <a th:href="@{/faculty/dashboard}">My Sections</a>
+            </th:block>
+
+            <!-- Admin Links -->
+            <th:block th:if="${currentUser.isAdmin()}">
+                <a th:href="@{/admin/dashboard}">Home</a>
+                <a th:href="@{/admin/subjects}">Subjects</a>
+                <a th:href="@{/admin/rooms}">Rooms</a>
+                <a th:href="@{/admin/sections}">Sections</a>
+                <a th:href="@{/admin/students}">Students</a>
+                <a th:href="@{/admin/faculty}">Faculty</a>
+                <a th:href="@{/admin/admins}">Admins</a>
+            </th:block>
+        </nav>
+
+        <form class="tray-logout" th:action="@{/logout}" method="post">
+            <button type="submit">Logout</button>
+        </form>
+    </aside>
+
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+</div>
+</body>
+</html>

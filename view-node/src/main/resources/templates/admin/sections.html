@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Sections</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>Add Section</h3>
+<form th:action="@{/admin/sections}" method="post">
+    <input type="text" name="sectionId" placeholder="Section ID (e.g. SEC4)" required>
+
+    <select name="subjectId" required>
+        <option value="" disabled selected>Select Subject</option>
+        <option th:each="sub : ${subjects}"
+                th:value="${sub.subjectId}"
+                th:text="${sub.subjectId}">CS101</option>
+    </select>
+
+    <select name="days" required>
+        <option value="MTH">MTH</option>
+        <option value="TF">TF</option>
+        <option value="WS">WS</option>
+    </select>
+
+    <label class="field-label">
+        Start Time
+        <input type="time" name="startTime" required>
+    </label>
+
+    <label class="field-label">
+        End Time
+        <input type="time" name="endTime" required>
+    </label>
+
+    <select name="roomId" required>
+        <option value="" disabled selected>Select Room</option>
+        <option th:each="r : ${rooms}"
+                th:value="${r.roomId}"
+                th:text="${r.roomId + ' (Capacity: ' + r.capacity + ')'}">R101</option>
+    </select>
+
+    <select name="facultyId" required>
+        <option value="" disabled selected>Select Faculty</option>
+        <option th:each="fac : ${facultyList}"
+                th:value="${fac.facultyId}"
+                th:text="${fac.facultyId + ' — ' + fac.firstname + ' ' + fac.lastname}">101 — Maria Santos</option>
+    </select>
+
+    <button type="submit">Add Section</button>
+</form>
+
+<h3>Sections</h3>
+<table>
+    <thead>
+    <tr>
+        <th>Section</th>
+        <th>Subject</th>
+        <th>Schedule</th>
+        <th>Room</th>
+        <th>Faculty ID</th>
+        <th>Seats</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sec : ${sections}">
+        <td th:text="${sec.sectionId}">SEC1</td>
+        <td th:text="${sec.subjectId}">CS101</td>
+        <td th:text="${sec.schedule.days + ' ' + sec.schedule.startTime + '-' + sec.schedule.endTime}">MTH 09:00-10:30</td>
+        <td th:text="${sec.roomId}">R101</td>
+        <td th:text="${sec.facultyId}">101</td>
+        <td th:text="${sec.numberOfStudents + ' / ' + sec.roomCapacity}">1 / 30</td>
+        <td>
+            <form class="inline" th:action="@{/admin/sections/remove}" method="post">
+                <input type="hidden" name="sectionId" th:value="${sec.sectionId}">
+                <button type="submit">Remove</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

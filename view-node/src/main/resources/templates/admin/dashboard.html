@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>Admin Management</h3>
+<ul>
+    <li><a th:href="@{/admin/subjects}">Manage Subjects</a></li>
+    <li><a th:href="@{/admin/rooms}">Manage Rooms</a></li>
+    <li><a th:href="@{/admin/sections}">Manage Sections</a></li>
+    <li><a th:href="@{/admin/students}">Manage Student Profiles</a></li>
+    <li><a th:href="@{/admin/faculty}">Manage Faculty Profiles</a></li>
+    <li><a th:href="@{/admin/admins}">Create Admin Profile</a></li>
+</ul>
+</body>
+</html>

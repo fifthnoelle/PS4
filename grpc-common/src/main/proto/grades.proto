@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package grades;
+
+option java_package = "com.suizo.ps4.grpc.grades";
+option java_multiple_files = true;
+
+service GradesService {
+  rpc GetStudentGrades(GetGradesRequest) returns (ListGradesResponse);
+  rpc UploadGrade(UploadGradeRequest) returns (GradeResponse);
+  rpc GetSectionGrades(GetSectionGradesRequest) returns (ListGradesResponse);
+
+}
+
+message GradeResponse {
+  int64 grade_id = 1;
+  int32 student_id = 2;
+  string section_id = 3;
+  string subject_id = 4;
+  int32 faculty_id = 5;
+  double grade = 6;
+}
+
+message GetGradesRequest {
+  int32 student_number = 1;
+}
+
+message GetSectionGradesRequest {
+  string section_id = 1;
+}
+
+message ListGradesResponse {
+  repeated GradeResponse grades = 1;
+}
+
+message UploadGradeRequest {
+  int32 student_number = 1;
+  string subject_id = 2;
+  string section_id = 3;
+  int32 faculty_id = 4;
+  double grade_value = 5;
+}
+
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+  string role = 3;         // STUDENT, FACULTY, ADMIN
+  int32 reference_id = 4;  // student_id, faculty_id, or admin_id in enrollment-node
+}
+
+message AuthResponse {
+  string token = 1;
+  string username = 2;
+  string role = 3;
+  int32 reference_id = 4;
+}
+
+message ValidateTokenResponse {
+  bool valid = 1;
+  int64 userId = 2;
+  string username = 3;
+  string role = 4;
+  int32 reference_id = 5;
+}

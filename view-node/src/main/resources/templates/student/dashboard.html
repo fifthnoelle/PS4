@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrolled Sections</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3 th:text="${studentName != null ? 'Enrolled Sections — ' + studentName : 'Enrolled Sections'}">Enrolled Sections</h3>
+<table>
+    <thead>
+    <tr>
+        <th>Section</th>
+        <th>Subject</th>
+        <th>Schedule</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sec : ${enrolledSections}">
+        <td th:text="${sec.sectionId}">SEC1</td>
+        <td th:text="${sec.subjectId}">CS101</td>
+        <td th:text="${sec.days + ' ' + sec.startTime + '-' + sec.endTime}">MTH 09:00-10:30</td>
+        <td>
+            <form class="inline" th:action="@{/student/drop}" method="post">
+                <input type="hidden" name="sectionId" th:value="${sec.sectionId}">
+                <button type="submit">Drop</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

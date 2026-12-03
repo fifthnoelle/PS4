@@ -1,0 +1,188 @@
+syntax = "proto3";
+
+package catalog;
+
+option java_multiple_files = true;
+option java_package = "com.suizo.ps4.grpc.catalog";
+option java_outer_classname = "CatalogProto";
+
+service CatalogService{
+
+  // subject management
+
+  rpc CreateSubject(CreateSubjectRequest) returns (SubjectResponse);
+  rpc GetSubject(GetSubjectRequest) returns (SubjectResponse);
+  rpc RemoveSubject(RemoveSubjectRequest) returns (OperationStatusResponse);
+  rpc ListSubjects(ListSubjectsRequest) returns (ListSubjectsResponse);
+
+
+
+  // room management
+
+  rpc CreateRoom(CreateRoomRequest) returns (RoomResponse);
+  rpc GetRoom(GetRoomRequest) returns (RoomResponse);
+  rpc RemoveRoom(RemoveRoomRequest) returns (OperationStatusResponse);
+  rpc ListRooms(ListRoomsRequest) returns (ListRoomsResponse);
+
+
+
+  //section management
+
+  rpc CreateSection(CreateSectionRequest) returns (SectionResponse);
+  rpc EditSection(EditSectionRequest) returns (SectionResponse);
+  rpc RemoveSection(RemoveSectionRequest) returns (OperationStatusResponse);
+  rpc GetSectionDetails(GetSectionRequest) returns (SectionResponse);
+  rpc ListSections(ListSectionsRequest) returns (ListSectionsResponse);
+  rpc GetSectionsByFaculty(GetSectionsByFacultyRequest) returns (ListSectionsResponse);
+
+
+
+  // seats
+
+  rpc ReserveSeat(SeatRequest) returns (SeatResponse);
+  rpc ReleaseSeat(SeatRequest) returns (SeatResponse);
+
+}
+
+
+
+// SHARED
+
+enum DaysProto{
+  DAYS_UNSPECIFIED = 0;
+  MTH = 1;
+  TF = 2;
+  WS = 3;
+}
+
+message ScheduleProto{
+  DaysProto days = 1;
+  string start_time = 2;
+  string end_time = 3;
+}
+
+message OperationStatusResponse{
+  bool success = 1;
+  string message = 2;
+}
+
+
+
+// SUBJECT
+
+message CreateSubjectRequest {
+  string subject_id = 1;
+  repeated string prerequisite_ids = 2;
+}
+
+message RemoveSubjectRequest {
+  string subject_id = 1;
+}
+
+message GetSubjectRequest {
+  string subject_id = 1;
+}
+
+message ListSubjectsRequest {}
+
+message SubjectResponse {
+  string subject_id = 1;
+  repeated string prerequisite_ids = 2;
+}
+
+message ListSubjectsResponse {
+  repeated SubjectResponse subjects = 1;
+}
+
+
+
+// ROOM
+
+message CreateRoomRequest {
+  string room_id = 1;
+  int32 capacity = 2;
+}
+
+message RemoveRoomRequest {
+  string room_id = 1;
+}
+
+message GetRoomRequest {
+  string room_id = 1;
+}
+
+message ListRoomsRequest {}
+
+message RoomResponse {
+  string room_id = 1;
+  int32 capacity = 2;
+}
+
+message ListRoomsResponse {
+  repeated RoomResponse rooms = 1;
+}
+
+
+
+// SECTION
+
+message CreateSectionRequest {
+  string section_id = 1;
+  string subject_id = 2;
+  ScheduleProto schedule = 3;
+  string room_id = 4;
+  int32 faculty_id = 5;
+}
+
+message EditSectionRequest {
+  string section_id = 1;
+  string subject_id = 2;
+  ScheduleProto schedule = 3;
+  string room_id = 4;
+  int32 faculty_id = 5;
+}
+
+message RemoveSectionRequest {
+  string section_id = 1;
+}
+
+message GetSectionRequest {
+  string section_id = 1;
+}
+
+message ListSectionsRequest {}
+
+message GetSectionsByFacultyRequest {
+  int32 faculty_id = 1;
+}
+
+message SectionResponse {
+  string section_id = 1;
+  string subject_id = 2;
+  repeated string prerequisite_ids = 3; // so enrollment-node needs only 1 RPC before enlisting
+  ScheduleProto schedule = 4;
+  string room_id = 5;
+  int32 room_capacity = 6;
+  int32 faculty_id = 7;
+  int32 number_of_students = 8;
+}
+
+message ListSectionsResponse {
+  repeated SectionResponse sections = 1;
+}
+
+
+
+// SEATS
+
+message SeatRequest {
+  string section_id = 1;
+  int32 student_id = 2;
+}
+
+message SeatResponse {
+  bool success = 1;
+  int32 number_of_students = 2;
+  int32 room_capacity = 3;
+  string message = 4;
+}

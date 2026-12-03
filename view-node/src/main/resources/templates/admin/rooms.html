@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Rooms</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>Add Room</h3>
+<form class="inline" th:action="@{/admin/rooms}" method="post">
+    <input type="text" name="roomId" placeholder="Room ID (e.g. R103)" required>
+    <input type="number" name="capacity" min="1" placeholder="Capacity" required>
+    <button type="submit">Add</button>
+</form>
+
+<h3>Rooms</h3>
+<table>
+    <thead>
+    <tr>
+        <th>Room ID</th>
+        <th>Capacity</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="r : ${rooms}">
+        <td th:text="${r.roomId}">R101</td>
+        <td th:text="${r.capacity}">30</td>
+        <td>
+            <form class="inline" th:action="@{/admin/rooms/remove}" method="post">
+                <input type="hidden" name="roomId" th:value="${r.roomId}">
+                <button type="submit">Remove</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

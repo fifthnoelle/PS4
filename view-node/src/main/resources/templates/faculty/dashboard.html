@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Assigned Sections</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>My Assigned Sections</h3>
+<table>
+    <thead>
+    <tr>
+        <th>Section</th>
+        <th>Subject</th>
+        <th>Schedule</th>
+        <th>Room</th>
+        <th>Enrolled</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sec : ${sections}">
+        <td th:text="${sec.sectionId}">SEC1</td>
+        <td th:text="${sec.subjectId}">CS101</td>
+        <td th:text="${sec.schedule.days + ' ' + sec.schedule.startTime + '-' + sec.schedule.endTime}">MTH 09:00-10:30</td>
+        <td th:text="${sec.roomId}">R101</td>
+        <td th:text="${sec.numberOfStudents + ' / ' + sec.roomCapacity}">1 / 30</td>
+        <td>
+            <a th:href="@{/faculty/grades(sectionId=${sec.sectionId})}">Manage Grades</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

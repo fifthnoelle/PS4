@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enlist in Sections</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>Available Sections</h3>
+<form class="full-width" th:action="@{/student/enlist}" method="post">
+    <table>
+        <thead>
+        <tr>
+            <th>Select</th>
+            <th>Section</th>
+            <th>Subject</th>
+            <th>Prerequisites</th>
+            <th>Schedule</th>
+            <th>Room</th>
+            <th>Seats</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="sec : ${availableSections}">
+            <td>
+                <input th:if="${!enrolledIds.contains(sec.sectionId)}"
+                       type="checkbox"
+                       name="sectionIds"
+                       th:value="${sec.sectionId}">
+                <span th:if="${enrolledIds.contains(sec.sectionId)}" class="muted">Enrolled</span>
+            </td>
+            <td th:text="${sec.sectionId}">SEC1</td>
+            <td th:text="${sec.subjectId}">CS101</td>
+            <td th:text="${#lists.isEmpty(sec.prerequisiteIdsList) ? 'None' : #strings.listJoin(sec.prerequisiteIdsList, ', ')}">None</td>
+            <td th:text="${sec.schedule.days + ' ' + sec.schedule.startTime + '-' + sec.schedule.endTime}">MTH 09:00-10:30</td>
+            <td th:text="${sec.roomId}">R101</td>
+            <td th:text="${sec.numberOfStudents + ' / ' + sec.roomCapacity}">0 / 30</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div>
+        <button type="submit">Enlist Selected Sections</button>
+    </div>
+</form>
+</body>
+</html>

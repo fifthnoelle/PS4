@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Grades</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<p><a th:href="@{/faculty/dashboard}">&larr; Back to My Sections</a></p>
+
+<div id="sync-banner" class="alert-warn" style="display: none;">
+    <span id="sync-banner-text"></span>
+    <button type="button" id="retry-sync-btn" onclick="syncAllPending()">Retry Sync Now</button>
+</div>
+
+<div th:if="${section != null}"
+     id="grade-board"
+     th:attr="data-section-id=${section.sectionId},data-subject-id=${section.subjectId},data-async-url=@{/faculty/grades/async}">
+    <h3 th:text="${'Student Grades — ' + section.sectionId + ' (' + section.subjectId + ')'}">Student Grades</h3>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(students)}">
+            <td colspan="5">No students enrolled in this section.</td>
+        </tr>
+        <tr th:each="st : ${students}" th:attr="data-student-id=${st.studentId}">
+            <td th:text="${st.studentId}">202602</td>
+            <td th:text="${st.firstname + ' ' + st.lastname}">Juan Dela Cruz</td>
+            <td>
+                <input type="number"
+                       class="grade-input"
+                       name="gradeValue"
+                       step="0.25"
+                       min="1.0"
+                       max="5.0"
+                       th:value="${gradeMap[st.studentId]}"
+                       th:attr="form=${'grade-form-' + st.studentId},data-server-value=${gradeMap[st.studentId] ?: ''}"
+                       placeholder="1.00 - 5.00"
+                       required>
+            </td>
+            <td>
+                        <span class="row-status muted"
+                              th:text="${gradeMap[st.studentId] != null ? 'Saved' : 'Not graded'}">Not graded</span>
+            </td>
+            <td>
+                <form th:id="${'grade-form-' + st.studentId}"
+                      class="inline grade-form"
+                      th:action="@{/faculty/grades}"
+                      method="post">
+                    <input type="hidden" name="studentNumber" th:value="${st.studentId}">
+                    <input type="hidden" name="subjectId" th:value="${section.subjectId}">
+                    <input type="hidden" name="sectionId" th:value="${section.sectionId}">
+                    <button type="submit">Save</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    (function () {
+        const board = document.getElementById('grade-board');
+        if (!board) return;
+
+        const sectionId = board.dataset.sectionId;
+        const subjectId = board.dataset.subjectId;
+        const asyncUrl = board.dataset.asyncUrl;
+
+        const DRAFT_KEY = 'gradeDrafts:' + sectionId;
+        const PENDING_KEY = 'gradePending:' + sectionId;
+
+        const readStore = (key) => {
+            try { return JSON.parse(localStorage.getItem(key) || '{}'); }
+            catch { return {}; }
+        };
+        const writeStore = (key, data) => {
+            if (Object.keys(data).length === 0) localStorage.removeItem(key);
+            else localStorage.setItem(key, JSON.stringify(data));
+        };
+
+        function setRowStatus(studentId, text, cssClass) {
+            const row = board.querySelector(`tr[data-student-id="${studentId}"]`);
+            if (!row) return;
+            const badge = row.querySelector('.row-status');
+            badge.textContent = text;
+            badge.className = 'row-status ' + cssClass;
+        }
+
+        function updateSyncBanner(customMessage) {
+            const pending = readStore(PENDING_KEY);
+            const count = Object.keys(pending).length;
+            const banner = document.getElementById('sync-banner');
+            const text = document.getElementById('sync-banner-text');
+
+            if (count > 0) {
+                banner.style.display = 'flex';
+                text.textContent = customMessage ||
+                    `${count} grade update(s) saved locally and waiting to sync with the Grades service.`;
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        async function sendGrade(studentId, gradeValue) {
+            const params = new URLSearchParams({
+                studentNumber: studentId,
+                subjectId: subjectId,
+                sectionId: sectionId,
+                gradeValue: gradeValue
+            });
+
+            try {
+                const res = await fetch(asyncUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+
+                // Session expired while offline -> redirected to /login
+                if (res.redirected) {
+                    queuePending(studentId, gradeValue);
+                    updateSyncBanner('Session expired. Your unsaved grades are preserved in this browser—log in again to sync.');
+                    return false;
+                }
+
+                const data = await res.json().catch(() => ({}));
+
+                if (res.ok && data.status === 'SAVED') {
+                    clearLocalState(studentId);
+                    const input = board.querySelector(`tr[data-student-id="${studentId}"] .grade-input`);
+                    if (input) input.dataset.serverValue = gradeValue;
+                    setRowStatus(studentId, 'Saved', 'status-ok');
+                    updateSyncBanner();
+                    return true;
+                }
+
+                if (res.status === 503 || data.status === 'QUEUED') {
+                    queuePending(studentId, gradeValue);
+                    setRowStatus(studentId, 'Pending Sync', 'status-pending');
+                    updateSyncBanner();
+                    return false;
+                }
+
+                // 4xx validation or business rule error — do not queue
+                setRowStatus(studentId, data.message || 'Save failed', 'status-error');
+                return false;
+            } catch (networkErr) {
+                // Browser offline or view-node unreachable
+                queuePending(studentId, gradeValue);
+                setRowStatus(studentId, 'Pending Sync (Offline)', 'status-pending');
+                updateSyncBanner();
+                return false;
+            }
+        }
+
+        function queuePending(studentId, gradeValue) {
+            const pending = readStore(PENDING_KEY);
+            pending[studentId] = { gradeValue, updatedAt: Date.now() };
+            writeStore(PENDING_KEY, pending);
+
+            const drafts = readStore(DRAFT_KEY);
+            delete drafts[studentId];
+            writeStore(DRAFT_KEY, drafts);
+        }
+
+        function clearLocalState(studentId) {
+            const pending = readStore(PENDING_KEY);
+            delete pending[studentId];
+            writeStore(PENDING_KEY, pending);
+
+            const drafts = readStore(DRAFT_KEY);
+            delete drafts[studentId];
+            writeStore(DRAFT_KEY, drafts);
+        }
+
+        window.syncAllPending = async function () {
+            const pending = readStore(PENDING_KEY);
+            const entries = Object.entries(pending);
+            if (entries.length === 0) return;
+
+            for (const [studentId, item] of entries) {
+                setRowStatus(studentId, 'Syncing...', 'muted');
+                await sendGrade(studentId, item.gradeValue);
+            }
+        };
+
+        // 1. Restore unsaved drafts and pending submissions on page load (next session recovery)
+        const drafts = readStore(DRAFT_KEY);
+        const pending = readStore(PENDING_KEY);
+
+        board.querySelectorAll('tr[data-student-id]').forEach((row) => {
+            const studentId = row.dataset.studentId;
+            const input = row.querySelector('.grade-input');
+
+            if (pending[studentId]) {
+                input.value = pending[studentId].gradeValue;
+                setRowStatus(studentId, 'Pending Sync', 'status-pending');
+            } else if (drafts[studentId] !== undefined) {
+                input.value = drafts[studentId];
+                setRowStatus(studentId, 'Unsaved Draft', 'status-draft');
+            }
+
+            // Auto-save drafts as faculty types
+            input.addEventListener('input', () => {
+                const currentDrafts = readStore(DRAFT_KEY);
+                if (input.value === input.dataset.serverValue) {
+                    delete currentDrafts[studentId];
+                    setRowStatus(studentId, input.value ? 'Saved' : 'Not graded', 'muted');
+                } else {
+                    currentDrafts[studentId] = input.value;
+                    setRowStatus(studentId, 'Unsaved Draft', 'status-draft');
+                }
+                writeStore(DRAFT_KEY, currentDrafts);
+            });
+        });
+
+        // 2. Intercept Save button to use resilient async submission
+        board.querySelectorAll('.grade-form').forEach((form) => {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const studentId = form.querySelector('input[name="studentNumber"]').value;
+                const input = board.querySelector(`tr[data-student-id="${studentId}"] .grade-input`);
+                if (!input.reportValidity()) return;
+
+                setRowStatus(studentId, 'Saving...', 'muted');
+                await sendGrade(studentId, input.value);
+            });
+        });
+
+        // 3. Auto-sync pending items on load, reconnect, and every 10 seconds while queued
+        updateSyncBanner();
+        if (Object.keys(pending).length > 0 && navigator.onLine) {
+            syncAllPending();
+        }
+        window.addEventListener('online', () => syncAllPending());
+        setInterval(() => {
+            if (navigator.onLine && Object.keys(readStore(PENDING_KEY)).length > 0) {
+                syncAllPending();
+            }
+        }, 10000);
+    })();
+</script>
+</body>
+</html>

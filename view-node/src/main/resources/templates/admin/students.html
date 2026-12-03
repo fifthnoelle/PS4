@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>Add Student Profile</h3>
+<form th:action="@{/admin/students}" method="post">
+    <input type="number" name="studentId" placeholder="Student ID (e.g. 202603)" required>
+    <input type="text" name="firstname" placeholder="First Name" required>
+    <input type="text" name="lastname" placeholder="Last Name" required>
+
+    <div class="lookup-field" th:if="${!#lists.isEmpty(subjects)}">
+        <select onchange="addSelectedItem(this, 'completed-list', 'subjectsTaken')">
+            <option value="">Select Completed Subject (optional)</option>
+            <option th:each="sub : ${subjects}"
+                    th:value="${sub.subjectId}"
+                    th:text="${sub.subjectId}">CS101</option>
+        </select>
+        <div id="completed-list" class="tag-list"></div>
+    </div>
+
+    <button type="submit">Add Student</button>
+</form>
+
+<h3>Students</h3>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Completed Subjects</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="st : ${students}">
+        <td th:text="${st.studentId}">202602</td>
+        <td th:text="${st.firstname + ' ' + st.lastname}">Juan Dela Cruz</td>
+        <td th:text="${#lists.isEmpty(st.subjectsTakenList) ? 'None' : #strings.listJoin(st.subjectsTakenList, ', ')}">None</td>
+        <td>
+            <form class="inline" th:action="@{/admin/students/remove}" method="post">
+                <input type="hidden" name="studentId" th:value="${st.studentId}">
+                <button type="submit">Remove</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<script>
+    function addSelectedItem(selectEl, listId, inputName) {
+        const value = selectEl.value;
+        if (!value) return;
+
+        const selectedOption = selectEl.options[selectEl.selectedIndex];
+        selectedOption.disabled = true;
+
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = value + ' ';
+
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = inputName;
+        hiddenInput.value = value;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'tag-remove';
+        removeBtn.innerHTML = '&times;';
+        removeBtn.onclick = function () {
+            tag.remove();
+            selectedOption.disabled = false;
+        };
+
+        tag.appendChild(hiddenInput);
+        tag.appendChild(removeBtn);
+        document.getElementById(listId).appendChild(tag);
+        selectEl.value = '';
+    }
+</script>
+</body>
+</html>

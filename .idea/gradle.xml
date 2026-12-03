@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GradleMigrationSettings" migrationVersion="1" />
+  <component name="GradleSettings">
+    <option name="linkedExternalProjectsSettings">
+      <GradleProjectSettings>
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="gradleJvm" value="temurin-21" />
+        <option name="modules">
+          <set>
+            <option value="$PROJECT_DIR$" />
+            <option value="$PROJECT_DIR$/auth-node" />
+            <option value="$PROJECT_DIR$/catalog-node" />
+            <option value="$PROJECT_DIR$/enrollment-node" />
+            <option value="$PROJECT_DIR$/grades-node" />
+            <option value="$PROJECT_DIR$/grpc-common" />
+            <option value="$PROJECT_DIR$/view-node" />
+          </set>
+        </option>
+      </GradleProjectSettings>
+    </option>
+  </component>
+</project>

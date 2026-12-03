@@ -1,0 +1,166 @@
+syntax = "proto3";
+
+package enrollment;
+
+option java_package = "com.suizo.ps4.grpc.enrollment";
+option java_multiple_files = true;
+option java_outer_classname = "EnrollmentProto";
+
+
+
+service EnrollmentService {
+
+  // student services
+
+  rpc GetStudentProfile(GetStudentRequest) returns (StudentProfileResponse); // admin service too
+  rpc EnlistSection(EnlistmentRequest) returns (StudentProfileResponse);
+  rpc DropSection(EnlistmentRequest) returns (StudentProfileResponse);
+  rpc RecordCompletedSubject(RecordCompletedSubjectRequest) returns (OperationStatusResponse);
+
+
+
+  // faculty + admin services
+
+  rpc ListStudents(ListStudentsRequest) returns (ListStudentsResponse);
+  rpc ListFaculty(ListFacultyRequest) returns (ListFacultyResponse);
+
+  rpc GetSectionStudents(GetSectionStudentsRequest) returns (ListStudentsResponse);
+  rpc GetFacultyProfile(GetFacultyRequest) returns (FacultyProfileResponse);
+
+  rpc VerifyFacultyExists(GetFacultyRequest) returns (FacultyExistsResponse);
+
+
+
+  // admin only services
+
+  rpc GetAdminProfile(GetAdminRequest) returns (AdminProfileResponse);
+
+  rpc CreateStudent(CreateStudentRequest) returns (StudentProfileResponse);
+  rpc CreateFaculty(CreateFacultyRequest) returns (FacultyProfileResponse);
+  rpc CreateAdmin(CreateAdminRequest) returns (AdminProfileResponse);
+
+  rpc EditFacultyProfile(EditFacultyProfileRequest) returns (FacultyProfileResponse);
+  rpc EditStudentProfile(EditStudentProfileRequest) returns (StudentProfileResponse);
+
+  rpc RemoveStudent(GetStudentRequest) returns (OperationStatusResponse);
+  rpc RemoveFaculty(GetFacultyRequest) returns (OperationStatusResponse);
+  rpc RemoveAdmin(GetAdminRequest) returns (OperationStatusResponse);
+
+}
+
+
+message OperationStatusResponse{
+  bool success = 1;
+  string message = 2;
+}
+
+
+
+// STUDENT
+
+message EnrolledSectionProto {
+  string section_id = 1;
+  string subject_id = 2;
+  string days = 3;       // "MTH", "TF", or "WS"
+  string start_time = 4; // "HH:mm"
+  string end_time = 5;   // "HH:mm"
+}
+
+message CreateStudentRequest {
+  int32 student_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+  repeated string subjects_taken = 4;
+}
+
+message GetStudentRequest {
+  int32 student_id = 1;
+}
+
+message EditStudentProfileRequest {
+  int32 student_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+  repeated string subjects_taken = 4;
+  bool update_subjects_taken = 5; // "leave unchanged" "clear all"
+}
+
+message ListStudentsRequest {}
+
+message GetSectionStudentsRequest {
+  string section_id = 1;
+}
+
+message EnlistmentRequest {
+  int32 student_id = 1;
+  string section_id = 2;
+}
+
+message StudentProfileResponse {
+  int32 student_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+  repeated EnrolledSectionProto enrolled_sections = 4;
+  repeated string subjects_taken = 5;
+}
+
+message ListStudentsResponse {
+  repeated StudentProfileResponse students = 1;
+}
+
+message RecordCompletedSubjectRequest {
+  int32 student_id = 1;
+  string subject_id = 2;
+}
+
+// FACULTY
+
+message CreateFacultyRequest {
+  int32 faculty_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+}
+
+message GetFacultyRequest {
+  int32 faculty_id = 1;
+}
+
+message EditFacultyProfileRequest {
+  int32 faculty_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+}
+
+message ListFacultyRequest {}
+
+message FacultyProfileResponse {
+  int32 faculty_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+}
+
+message ListFacultyResponse {
+  repeated FacultyProfileResponse faculty = 1;
+}
+
+message FacultyExistsResponse {
+  bool exists = 1;
+}
+
+// ADMIN
+
+message CreateAdminRequest {
+  int32 admin_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+}
+
+message GetAdminRequest {
+  int32 admin_id = 1;
+}
+
+message AdminProfileResponse {
+  int32 admin_id = 1;
+  string firstname = 2;
+  string lastname = 3;
+}

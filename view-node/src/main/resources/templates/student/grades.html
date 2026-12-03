@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Grades</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>My Grades</h3>
+<table>
+    <thead>
+    <tr>
+        <th>Subject</th>
+        <th>Section</th>
+        <th>Grade</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="g : ${grades}">
+        <td th:text="${g.subjectId}">CS101</td>
+        <td th:text="${g.sectionId}">SEC1</td>
+        <td th:text="${g.grade}">1.25</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

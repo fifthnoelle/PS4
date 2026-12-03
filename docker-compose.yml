@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ps4-postgres
+    environment:
+      POSTGRES_DB: ps4_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ps4_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ps4_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ps4_pgdata:
+
+
+# podman network create --subnet 172.30.0.0/24 ps4_default
+# podman exec ps4-postgres pg_isready -U postgres -d ps4_db

@@ -1,0 +1,392 @@
+@host = http://localhost:8080
+@password = Password123!
+
+
+
+# 1. REGISTER & LOGIN BOOTSTRAP ADMIN (501) -> auth-node
+
+### Register Bootstrap Admin 501 (links to admin id=501 in enrollment_db)
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=501&password={{password}}&role=ADMIN
+
+### Login as Admin 501 (saves JWT cookie for all /admin/* requests below)
+POST {{host}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=501&password={{password}}
+
+
+
+# 2. CREATE REMAINING ADMINS (502 - 503) -> enrollment-node
+
+### Create Admin 502
+POST {{host}}/admin/admins
+Content-Type: application/x-www-form-urlencoded
+
+adminId=502&firstname=Beatrice&lastname=Gomez
+
+### Create Admin 503
+POST {{host}}/admin/admins
+Content-Type: application/x-www-form-urlencoded
+
+adminId=503&firstname=Dominic&lastname=Chua
+
+
+
+# 3. CREATE PROFESSORS / FACULTY (201 - 205) -> enrollment-node
+
+### Create Professor 201
+POST {{host}}/admin/faculty
+Content-Type: application/x-www-form-urlencoded
+
+facultyId=201&firstname=Antonio&lastname=Navarro
+
+### Create Professor 202
+POST {{host}}/admin/faculty
+Content-Type: application/x-www-form-urlencoded
+
+facultyId=202&firstname=Elena&lastname=Castillo
+
+### Create Professor 203
+POST {{host}}/admin/faculty
+Content-Type: application/x-www-form-urlencoded
+
+facultyId=203&firstname=Ricardo&lastname=Morales
+
+### Create Professor 204
+POST {{host}}/admin/faculty
+Content-Type: application/x-www-form-urlencoded
+
+facultyId=204&firstname=Clarissa&lastname=Aquino
+
+### Create Professor 205
+POST {{host}}/admin/faculty
+Content-Type: application/x-www-form-urlencoded
+
+facultyId=205&firstname=Benjamin&lastname=Ramos
+
+
+
+# 4. CREATE STUDENTS (10 Total) -> enrollment-node
+
+### Create Student 1 - Danica Suizo
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12210307&firstname=Danica&lastname=Suizo
+
+### Create Student 2 - Jane Doe
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12510945&firstname=Jane&lastname=Doe
+
+### Create Student 3 - Miguel Santos
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12210418&firstname=Miguel&lastname=Santos
+
+### Create Student 4 - Sofia Reyes
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12210892&firstname=Sofia&lastname=Reyes
+
+### Create Student 5 - Gabriel Cruz
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12310154&firstname=Gabriel&lastname=Cruz
+
+### Create Student 6 - Camille Mendoza
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12310673&firstname=Camille&lastname=Mendoza
+
+### Create Student 7 - Rafael Bautista
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12410229&firstname=Rafael&lastname=Bautista
+
+### Create Student 8 - Alyssa Torres
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12410581&firstname=Alyssa&lastname=Torres
+
+### Create Student 9 - Marco Villanueva
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12510312&firstname=Marco&lastname=Villanueva
+
+### Create Student 10 - Patricia Lim
+POST {{host}}/admin/students
+Content-Type: application/x-www-form-urlencoded
+
+studentId=12510764&firstname=Patricia&lastname=Lim
+
+
+
+# 5. CREATE ROOMS -> catalog-node
+
+### Create Room G301
+POST {{host}}/admin/rooms
+Content-Type: application/x-www-form-urlencoded
+
+roomId=G301&capacity=40
+
+### Create Room G302
+POST {{host}}/admin/rooms
+Content-Type: application/x-www-form-urlencoded
+
+roomId=G302&capacity=35
+
+### Create Room A1104
+POST {{host}}/admin/rooms
+Content-Type: application/x-www-form-urlencoded
+
+roomId=A1104&capacity=45
+
+### Create Room V205
+POST {{host}}/admin/rooms
+Content-Type: application/x-www-form-urlencoded
+
+roomId=V205&capacity=30
+
+### Create Room LS210
+POST {{host}}/admin/rooms
+Content-Type: application/x-www-form-urlencoded
+
+roomId=LS210&capacity=50
+
+
+
+# 6. CREATE SUBJECTS (WITH PREREQUISITES) -> catalog-node
+
+### Create Subject 1 - CCPROG1 (No Prerequisite)
+POST {{host}}/admin/subjects
+Content-Type: application/x-www-form-urlencoded
+
+subjectId=CCPROG1
+
+### Create Subject 2 - CCPROG2 (Requires CCPROG1)
+POST {{host}}/admin/subjects
+Content-Type: application/x-www-form-urlencoded
+
+subjectId=CCPROG2&prerequisites=CCPROG1
+
+### Create Subject 3 - CCDSALG (Requires CCPROG2)
+POST {{host}}/admin/subjects
+Content-Type: application/x-www-form-urlencoded
+
+subjectId=CCDSALG&prerequisites=CCPROG2
+
+### Create Subject 4 - CSARCH1 (Requires CCPROG2)
+POST {{host}}/admin/subjects
+Content-Type: application/x-www-form-urlencoded
+
+subjectId=CSARCH1&prerequisites=CCPROG2
+
+### Create Subject 5 - CCINFOM (Requires CCPROG2)
+POST {{host}}/admin/subjects
+Content-Type: application/x-www-form-urlencoded
+
+subjectId=CCINFOM&prerequisites=CCPROG2
+
+### Create Subject 6 - STDISCM (Requires CCDSALG)
+POST {{host}}/admin/subjects
+Content-Type: application/x-www-form-urlencoded
+
+subjectId=STDISCM&prerequisites=CCDSALG
+
+
+
+# 7. CREATE SECTIONS -> catalog-node
+
+### Section S11 - CCPROG1 (Prof 201, Room G301)
+POST {{host}}/admin/sections
+Content-Type: application/x-www-form-urlencoded
+
+sectionId=S11&subjectId=CCPROG1&days=MH&startTime=09:15&endTime=10:45&roomId=G301&facultyId=201
+
+### Section S12 - CCPROG1 (Prof 202, Room G302)
+POST {{host}}/admin/sections
+Content-Type: application/x-www-form-urlencoded
+
+sectionId=S12&subjectId=CCPROG1&days=TF&startTime=11:00&endTime=12:30&roomId=G302&facultyId=202
+
+### Section S13 - CCPROG2 (Prof 203, Room A1104)
+POST {{host}}/admin/sections
+Content-Type: application/x-www-form-urlencoded
+
+sectionId=S13&subjectId=CCPROG2&days=MH&startTime=11:00&endTime=12:30&roomId=A1104&facultyId=203
+
+### Section S14 - CCDSALG (Prof 204, Room V205)
+POST {{host}}/admin/sections
+Content-Type: application/x-www-form-urlencoded
+
+sectionId=S14&subjectId=CCDSALG&days=TF&startTime=13:00&endTime=14:30&roomId=V205&facultyId=204
+
+### Section S15 - CCINFOM (Prof 201, Room G301)
+POST {{host}}/admin/sections
+Content-Type: application/x-www-form-urlencoded
+
+sectionId=S15&subjectId=CCINFOM&days=TF&startTime=09:15&endTime=10:45&roomId=G301&facultyId=201
+
+### Section S16 - STDISCM (Prof 205, Room LS210)
+POST {{host}}/admin/sections
+Content-Type: application/x-www-form-urlencoded
+
+sectionId=S16&subjectId=STDISCM&days=MH&startTime=14:30&endTime=16:00&roomId=LS210&facultyId=205
+
+
+
+# 8. REGISTER AUTH ACCOUNTS FOR ALL ENTITIES -> auth-node
+
+### Register Admins 502 - 503
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=502&password={{password}}&role=ADMIN
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=503&password={{password}}&role=ADMIN
+
+### Register Professors 201 - 205
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=201&password={{password}}&role=FACULTY
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=202&password={{password}}&role=FACULTY
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=203&password={{password}}&role=FACULTY
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=204&password={{password}}&role=FACULTY
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=205&password={{password}}&role=FACULTY
+
+### Register All 10 Students
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12210307&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12510945&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12210418&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12210892&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12310154&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12310673&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12410229&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12410581&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12510312&password={{password}}&role=STUDENT
+
+###
+POST {{host}}/register
+Content-Type: application/x-www-form-urlencoded
+
+username=12510764&password={{password}}&role=STUDENT
+
+
+
+# 9. SAMPLE ENLISTMENTS & GRADE SUBMISSION -> enrollment-node + grades-node
+
+### Login as Student Danica Suizo (12210307)
+POST {{host}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=12210307&password={{password}}
+
+### Enlist Danica Suizo in Section S11 (CCPROG1)
+POST {{host}}/student/enlist
+Content-Type: application/x-www-form-urlencoded
+
+sectionIds=S11
+
+### Login as Student Jane Doe (12510945)
+POST {{host}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=12510945&password={{password}}
+
+### Enlist Jane Doe in Section S12 (CCPROG1)
+POST {{host}}/student/enlist
+Content-Type: application/x-www-form-urlencoded
+
+sectionIds=S12
+
+### Login as Professor 201
+POST {{host}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username=201&password={{password}}
+
+### Submit Passing Grade (4.0) for Danica Suizo in CCPROG1 (Section S11)
+POST {{host}}/faculty/grades
+Content-Type: application/x-www-form-urlencoded
+
+studentNumber=12210307&subjectId=CCPROG1&sectionId=S11&gradeValue=4.0

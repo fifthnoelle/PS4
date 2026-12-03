@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<h2>University Portal</h2>
+
+<div th:if="${error}" class="alert-error" th:text="${error}"></div>
+
+<form th:action="@{/login}" method="post">
+    <label>ID Number (Username)</label>
+    <input type="text" name="username" placeholder="e.g. 202602" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <button type="submit">Log In</button>
+</form>
+
+<p>No account yet? <a th:href="@{/register}">Register here</a></p>
+</body>
+</html>

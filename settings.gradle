@@ -1,0 +1,7 @@
+rootProject.name = 'PS4'
+include 'grpc-common'
+include 'auth-node'
+include 'enrollment-node'
+include 'grades-node'
+include 'view-node'
+include 'catalog-node'

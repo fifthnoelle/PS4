@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <bytecodeTargetLevel target="21" />
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="PS4.auth-node" options="-parameters" />
+      <module name="PS4.auth-node.main" options="-parameters" />
+      <module name="PS4.auth-node.test" options="-parameters" />
+      <module name="PS4.catalog-node" options="-parameters" />
+      <module name="PS4.catalog-node.main" options="-parameters" />
+      <module name="PS4.catalog-node.test" options="-parameters" />
+      <module name="PS4.enrollment-node" options="-parameters" />
+      <module name="PS4.enrollment-node.main" options="-parameters" />
+      <module name="PS4.enrollment-node.test" options="-parameters" />
+      <module name="PS4.grades-node" options="-parameters" />
+      <module name="PS4.grades-node.main" options="-parameters" />
+      <module name="PS4.grades-node.test" options="-parameters" />
+      <module name="PS4.view-node" options="-parameters" />
+      <module name="PS4.view-node.main" options="-parameters" />
+      <module name="PS4.view-node.test" options="-parameters" />
+      <module name="catalog-node" options="-parameters" />
+      <module name="catalog-node.main" options="-parameters" />
+      <module name="catalog-node.test" options="-parameters" />
+    </option>
+  </component>
+</project>

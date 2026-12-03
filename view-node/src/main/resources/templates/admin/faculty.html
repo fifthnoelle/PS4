@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Faculty</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: navbar}"></div>
+
+<h3>Add Faculty Profile</h3>
+<form class="inline" th:action="@{/admin/faculty}" method="post">
+    <input type="number" name="facultyId" placeholder="Faculty ID (e.g. 102)" required>
+    <input type="text" name="firstname" placeholder="First Name" required>
+    <input type="text" name="lastname" placeholder="Last Name" required>
+    <button type="submit">Add</button>
+</form>
+
+<h3>Faculty</h3>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="fac : ${facultyList}">
+        <td th:text="${fac.facultyId}">101</td>
+        <td th:text="${fac.firstname + ' ' + fac.lastname}">Maria Santos</td>
+        <td>
+            <form class="inline" th:action="@{/admin/faculty/remove}" method="post">
+                <input type="hidden" name="facultyId" th:value="${fac.facultyId}">
+                <button type="submit">Remove</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

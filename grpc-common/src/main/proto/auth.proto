@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package com.suizo.ps4.grpc.auth;
+
+option java_package = "com.suizo.ps4.grpc.auth";
+option java_multiple_files = true;
+
+service AuthService {
+  rpc Register (RegisterRequest) returns (AuthResponse);
+  rpc Login (LoginRequest) returns (AuthResponse);
+  rpc OAuthLogin (OAuthLoginRequest) returns (AuthResponse);
+  rpc ValidateToken (ValidateTokenRequest) returns (ValidateTokenResponse);
+}
+
+
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+  string role = 3;         // STUDENT, FACULTY, ADMIN
+  int32 reference_id = 4;  // student_id, faculty_id, or admin_id in enrollment-node
+}
+
+
+message OAuthLoginRequest {
+  string provider = 1;
+  string email = 2;
+}
+
+
+message AuthResponse {
+  string token = 1;
+  string username = 2;
+  string role = 3;
+  int32 reference_id = 4;
+}
+
+
+message ValidateTokenRequest {
+  string token = 1;
+}
+
+
+message ValidateTokenResponse {
+  bool valid = 1;
+  int64 userId = 2;
+  string username = 3;
+  string role = 4;
+  int32 reference_id = 5;
+}
+
